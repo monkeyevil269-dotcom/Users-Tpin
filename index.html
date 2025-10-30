@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TPIN Reset</title>
+    <!-- Load Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Add Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <style>
+      /* Use a clean, modern font family */
+      body {
+        font-family: "Inter", sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+    <!-- Main Card -->
+    <div
+      class="w-full max-w-md bg-white rounded-xl shadow-2xl p-8 transition-all"
+    >
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <div class="flex justify-center items-center mb-3">
+          <!-- Secure Lock Icon -->
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-10 w-10 text-indigo-600"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-800">
+          Change Transaction PIN (TPIN)
+        </h1>
+        <p class="text-sm text-gray-500 mt-2">
+          For your security, please do not share your PIN with anyone.
+        </p>
+      </div>
+
+      <!-- TPIN Reset Form -->
+      <form id="tpin-form" novalidate>
+        <!-- Old TPIN -->
+        <div class="mb-4 relative">
+          <label
+            for="old-tpin"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >Old TPIN</label
+          >
+          <input
+            type="password"
+            id="old-tpin"
+            name="old-tpin"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all pr-10"
+            maxlength="4"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            required
+            placeholder="Enter your 4-digit old TPIN"
+          />
+          <button
+            type="button"
+            id="toggle-old-tpin"
+            class="absolute inset-y-0 right-0 top-7 flex items-center px-3 text-gray-500 hover:text-indigo-600 focus:outline-none"
+          >
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+
+        <!-- New TPIN -->
+        <div class="mb-4 relative">
+          <label
+            for="new-tpin"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >New TPIN</label
+          >
+          <input
+            type="password"
+            id="new-tpin"
+            name="new-tpin"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all pr-10"
+            maxlength="4"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            required
+            placeholder="Enter your 4-digit new TPIN"
+          />
+          <button
+            type="button"
+            id="toggle-new-tpin"
+            class="absolute inset-y-0 right-0 top-7 flex items-center px-3 text-gray-500 hover:text-indigo-600 focus:outline-none"
+          >
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+
+        <!-- Confirm New TPIN -->
+        <div class="mb-6 relative">
+          <label
+            for="confirm-tpin"
+            class="block text-sm font-medium text-gray-700 mb-2"
+            >Confirm New TPIN</label
+          >
+          <input
+            type="password"
+            id="confirm-tpin"
+            name="confirm-tpin"
+            class="w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all pr-10"
+            maxlength="4"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            required
+            placeholder="Confirm your new TPIN"
+          />
+          <button
+            type="button"
+            id="toggle-confirm-tpin"
+            class="absolute inset-y-0 right-0 top-7 flex items-center px-3 text-gray-500 hover:text-indigo-600 focus:outline-none"
+          >
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+
+        <!-- Message Container for Success/Error -->
+        <div id="message-container" class="mb-6 h-10">
+          <!-- Messages will be injected here by JS -->
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg font-semibold shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200 ease-in-out transform hover:-translate-y-0.5"
+        >
+          Update TPIN
+        </button>
+      </form>
+
+      <!-- Security Footer -->
+      <div class="text-center mt-8">
+        <p class="text-xs text-gray-400">
+          All transactions are secured and encrypted.
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Wait for the DOM to be fully loaded before attaching event listeners
+      document.addEventListener("DOMContentLoaded", () => {
+        // Select elements
+        const tpinForm = document.getElementById("tpin-form");
+        const oldTpinInput = document.getElementById("old-tpin");
+        const newTpinInput = document.getElementById("new-tpin");
+        const confirmTpinInput = document.getElementById("confirm-tpin");
+        const messageContainer = document.getElementById("message-container");
+
+        // Select toggle buttons
+        const toggleOldTpin = document.getElementById("toggle-old-tpin");
+        const toggleNewTpin = document.getElementById("toggle-new-tpin");
+        const toggleConfirmTpin = document.getElementById(
+          "toggle-confirm-tpin"
+        );
+
+        // --- This is our "fake" database ---
+        // We'll pretend the user's correct old TPIN is '1234'
+        const correctOldTPIN = "1234";
+
+        // Listen for the form submission
+        tpinForm.addEventListener("submit", (event) => {
+          // Prevent the form from actually submitting (which reloads the page)
+          event.preventDefault();
+
+          // Get the values from the input fields
+          const oldTPIN = oldTpinInput.value;
+          const newTPIN = newTpinInput.value;
+          const confirmTPIN = confirmTpinInput.value;
+
+          // --- Validation Logic ---
+
+          // 1. Check for empty fields
+          if (!oldTPIN || !newTPIN || !confirmTPIN) {
+            showMessage("Please fill in all TPIN fields.", true);
+            return; // Stop further execution
+          }
+
+          // 2. Check for TPIN format (must be 4 digits)
+          const pinRegex = /^\d{4}$/;
+          if (
+            !pinRegex.test(oldTPIN) ||
+            !pinRegex.test(newTPIN) ||
+            !pinRegex.test(confirmTPIN)
+          ) {
+            showMessage("All TPINs must be exactly 4 digits.", true);
+            return;
+          }
+
+          // 3. Check if Old TPIN is correct (our "database" check)
+          if (oldTPIN !== correctOldTPIN) {
+            showMessage("Your Old TPIN is incorrect. Please try again.", true);
+            return;
+          }
+
+          // 4. Check if New TPIN is the same as Old TPIN
+          if (newTPIN === oldTPIN) {
+            showMessage("New TPIN cannot be the same as your Old TPIN.", true);
+            return;
+          }
+
+          // 5. Check if New TPIN and Confirm TPIN match
+          if (newTPIN !== confirmTPIN) {
+            showMessage("New TPIN and Confirm TPIN do not match.", true);
+            return;
+          }
+
+          // --- Success ---
+          // If all checks pass:
+          showMessage("Success! Your TPIN has been updated.", false);
+
+          // Clear the form fields for security
+          tpinForm.reset();
+        });
+
+        /**
+         * Helper function to toggle password visibility.
+         * @param {HTMLInputElement} input - The password input field.
+         * @param {HTMLButtonElement} toggleButton - The button with the eye icon.
+         */
+        function togglePassword(input, toggleButton) {
+          const icon = toggleButton.querySelector("i");
+          if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+          } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+          }
+        }
+
+        // Add click listeners to the toggle buttons
+        toggleOldTpin.addEventListener("click", () => {
+          togglePassword(oldTpinInput, toggleOldTpin);
+        });
+
+        toggleNewTpin.addEventListener("click", () => {
+          togglePassword(newTpinInput, toggleNewTpin);
+        });
+
+        toggleConfirmTpin.addEventListener("click", () => {
+          togglePassword(confirmTpinInput, toggleConfirmTpin);
+        });
+
+        /**
+         * Helper function to display a success or error message.
+         * @param {string} message - The text to display.
+         * @param {boolean} isError - True for error (red), false for success (green).
+         */
+        function showMessage(message, isError = false) {
+          // Clear any existing message
+          messageContainer.innerHTML = "";
+
+          // Create a new message element
+          const messageElement = document.createElement("div");
+          messageElement.textContent = message;
+
+          // Apply styling based on whether it's an error or success
+          let baseClasses = "p-3 rounded-lg text-center text-sm font-medium";
+          if (isError) {
+            messageElement.className = `${baseClasses} bg-red-100 text-red-700`;
+          } else {
+            messageElement.className = `${baseClasses} bg-green-100 text-green-700`;
+          }
+
+          // Add the message to the container
+          messageContainer.appendChild(messageElement);
+        }
+      });
+    </script>
+  </body>
+</html>
